@@ -34,7 +34,7 @@ namespace Elements
         [JsonProperty("Unlit", Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
         public bool Unlit { get; set; } = false;
 
-        /// <summary>A relative file path to an image file to be used as a texture.</summary>
+        /// <summary>A relative path to a jpg or png image file to be used as a texture.</summary>
         [JsonProperty("Texture", Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public string Texture { get; set; }
 
