@@ -43,7 +43,7 @@
             "default": false
         },
         "Texture": {
-            "description": "A relative file path to an image file to be used as a texture.",
+            "description": "A relative path to a jpg or png image file to be used as a texture.",
             "type": [
                 "string",
                 "null"

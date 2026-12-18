@@ -7,6 +7,11 @@
 - `WorldTransformResolver`: resolves an element's world transform when its stored `Transform` is relative to its `Parent`, as the Hypar editor stores conceptual masses in buildings and v4 walls on masses. Anchor frames are not resolved: `WorldTransformResolver.HasAnchor` flags the elements, such as doors and windows placed in walls, whose result is not where the editor draws them.
 - `ModelWorldTransformExtensions.GetWorldTransform(this Model model, Element element)`: returns one element's world transform, or null when it stores no `Transform`. It builds a new resolver on each call, so to resolve many elements build one `WorldTransformResolver` and reuse it.
 
+### Changed
+
+- glTF export reads only PNG and JPEG textures. A material texture in any other format (e.g., TIFF, BMP, GIF) now throws `UnknownImageFormatException`.
+- Updated `SixLabors.ImageSharp` to 2.1.13.
+
 ### Fixed
 
 - CSG `Union` produced corrupt geometry at large coordinates (e.g., survey-scale) due to BSP plane-side precision loss.
