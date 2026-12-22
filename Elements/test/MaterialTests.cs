@@ -1,6 +1,10 @@
 using Elements.Geometry;
+using Elements.Serialization.glTF;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Xunit;
 using Color = Elements.Geometry.Color;
@@ -117,6 +121,58 @@ namespace Elements.Tests
             var m = new Material("test", Colors.Orange, emissiveTexture: "./Textures/Checkerboard.png", emissiveFactor: 0.5);
             var sphere = Mesh.Sphere(2, 30);
             Model.AddElement(new MeshElement(sphere, material: m));
+        }
+
+        [Theory]
+        [InlineData("./Textures/UV.jpg")]
+        [InlineData("./Textures/Checkerboard.png")]
+        public void JpegAndPngTexturesAreExported(string texture)
+        {
+            var model = ModelWithMaterial(new Material("test", Colors.White, texture: texture));
+
+            var gltf = GltfExtensions.InitializeGlTF(model, true, out _, out _);
+
+            Assert.Single(gltf.Images);
+        }
+
+        // The format is read from the file's content, so a TIFF named .png is rejected too.
+        [Theory]
+        [InlineData(".tif")]
+        [InlineData(".png")]
+        public void TiffTextureIsRejected(string extension)
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}{extension}");
+            try
+            {
+                using (var image = new Image<Rgba32>(2, 2))
+                using (var stream = File.Create(path))
+                {
+                    image.SaveAsTiff(stream);
+                }
+
+                var materials = new[]
+                {
+                    new Material("base", Colors.White, texture: path),
+                    new Material("normal", Colors.White, normalTexture: path),
+                    new Material("emissive", Colors.White, emissiveTexture: path)
+                };
+                foreach (var material in materials)
+                {
+                    var ex = Assert.Throws<UnknownImageFormatException>(() => ModelWithMaterial(material).ToGlTF());
+                    Assert.Contains(path, ex.Message);
+                }
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        private static Model ModelWithMaterial(Material material)
+        {
+            var model = new Model();
+            model.AddElement(new Mass(Polygon.Rectangle(1, 1), 1, material));
+            return model;
         }
 
         [Fact]

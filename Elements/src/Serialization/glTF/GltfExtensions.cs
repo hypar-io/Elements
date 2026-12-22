@@ -13,6 +13,7 @@ using Elements.Geometry.Interfaces;
 using SixLabors.ImageSharp.Processing;
 using Elements.Collections.Generics;
 using System.Net;
+using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp;
 using Image = glTFLoader.Schema.Image;
@@ -479,17 +480,34 @@ namespace Elements.Serialization.glTF
             }
         }
 
+        // Textures are documented as jpg or png. Registering only those formats
+        // keeps ImageSharp's other decoders away from texture files: its TIFF
+        // decoder can hang on a crafted file (GHSA-wmxv-xphr-5c9g).
+        private static readonly Configuration _textureConfiguration = new Configuration(
+            new PngConfigurationModule(),
+            new JpegConfigurationModule());
+
         private static Image CreateImage(string path, List<BufferView> bufferViews, List<byte> buffer, out bool textureHasTransparency)
         {
             var image = new Image();
 
             using (var ms = new MemoryStream())
             {
+                SixLabors.ImageSharp.Image texImage;
+                try
+                {
+                    texImage = SixLabors.ImageSharp.Image.Load(_textureConfiguration, path);
+                }
+                catch (UnknownImageFormatException ex)
+                {
+                    throw new UnknownImageFormatException($"Failed to load texture '{path}': {ex.Message}");
+                }
+
                 // Flip the texture image vertically
                 // to align with OpenGL convention.
                 // 0,1  1,1
                 // 0,0  1,0
-                using (var texImage = SixLabors.ImageSharp.Image.Load(path))
+                using (texImage)
                 {
                     PngMetadata meta = texImage.Metadata.GetPngMetadata();
                     textureHasTransparency = meta.ColorType == PngColorType.RgbWithAlpha || meta.ColorType == PngColorType.GrayscaleWithAlpha;
