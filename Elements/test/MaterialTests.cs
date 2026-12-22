@@ -158,7 +158,8 @@ namespace Elements.Tests
                 };
                 foreach (var material in materials)
                 {
-                    Assert.Throws<UnknownImageFormatException>(() => ModelWithMaterial(material).ToGlTF());
+                    var ex = Assert.Throws<UnknownImageFormatException>(() => ModelWithMaterial(material).ToGlTF());
+                    Assert.Contains(path, ex.Message);
                 }
             }
             finally

@@ -493,11 +493,21 @@ namespace Elements.Serialization.glTF
 
             using (var ms = new MemoryStream())
             {
+                SixLabors.ImageSharp.Image texImage;
+                try
+                {
+                    texImage = SixLabors.ImageSharp.Image.Load(_textureConfiguration, path);
+                }
+                catch (UnknownImageFormatException ex)
+                {
+                    throw new UnknownImageFormatException($"Failed to load texture '{path}': {ex.Message}");
+                }
+
                 // Flip the texture image vertically
                 // to align with OpenGL convention.
                 // 0,1  1,1
                 // 0,0  1,0
-                using (var texImage = SixLabors.ImageSharp.Image.Load(_textureConfiguration, path))
+                using (texImage)
                 {
                     PngMetadata meta = texImage.Metadata.GetPngMetadata();
                     textureHasTransparency = meta.ColorType == PngColorType.RgbWithAlpha || meta.ColorType == PngColorType.GrayscaleWithAlpha;
